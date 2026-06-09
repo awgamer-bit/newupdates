@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWGAMER - Free Games & Updates</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #ffb400;
+            --gold-dark: #e6a200;
+            --black: #1a1a1a;
+            --white: #ffffff;
+            --gray-light: #f8f9fa;
+            --gray-text: #666;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --shadow-hover: 0 15px 40px rgba(255,180,0,0.2);
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--white); color: var(--black); overflow-x: hidden; scroll-behavior: smooth; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* Loader */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--white); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+        .loader-logo { font-family: 'Orbitron', sans-serif; font-size: 3rem; color: var(--black); margin-bottom: 10px; }
+        .loader-logo span { color: var(--gold); }
+        .loader-line { width: 150px; height: 4px; background: var(--gold); border-radius: 2px; animation: slideLine 1.5s infinite ease-in-out; }
+        @keyframes slideLine { 0% { width: 0; } 50% { width: 200px; } 100% { width: 0; } }
+
+        /* Premium Taskbar */
+        .taskbar { 
+            background: var(--white); padding: 1rem 5vw; display: flex; 
+            justify-content: space-between; align-items: center; position: sticky; 
+            top: 0; z-index: 1000; box-shadow: 0 2px 15px rgba(0,0,0,0.05); flex-wrap: wrap; gap: 15px;
+        }
+        .admin-taskbar { background: var(--black); border-bottom: 4px solid var(--gold); }
+        .admin-taskbar .logo { color: var(--white); }
+        
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--black); cursor: pointer; }
+        .logo span { color: var(--gold); }
+        
+        /* Premium Nav & Search */
+        .nav-links { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        .nav-links button { 
+            background: transparent; border: 2px solid transparent; font-weight: 700; 
+            cursor: pointer; color: var(--black); font-size: 0.85rem; padding: 8px 18px;
+            border-radius: 25px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s ease;
+        }
+        .nav-links button:hover { border-color: var(--gold); color: var(--gold); box-shadow: 0 4px 10px rgba(255, 180, 0, 0.15); transform: translateY(-2px); }
+        
+        .admin-nav button { background: var(--gold); color: var(--white); border-color: var(--gold); }
+        .admin-nav button:hover { background: var(--gold-dark); color: var(--white); }
+
+        .search-input {
+            padding: 10px 20px; border-radius: 25px; border: 2px solid #eee; outline: none;
+            font-size: 0.9rem; font-family: 'Poppins', sans-serif; transition: 0.3s; width: 220px;
+            background: var(--gray-light);
+        }
+        .search-input:focus { border-color: var(--gold); background: var(--white); width: 260px; box-shadow: 0 5px 15px rgba(255,180,0,0.1); }
+        .admin-taskbar .search-input { background: #333; border-color: #444; color: white; }
+        .admin-taskbar .search-input:focus { border-color: var(--gold); background: #222; }
+
+        /* Hero Section */
+        .hero { text-align: center; padding: 4rem 2rem; background: var(--gray-light); }
+        .hero-tag { font-size: 0.8rem; color: var(--gold); font-weight: 800; letter-spacing: 3px; margin-bottom: 1rem; }
+        .hero h1 { font-family: 'Orbitron', sans-serif; font-size: 4rem; margin-bottom: 10px; line-height: 1; }
+        .hero h1 span { color: var(--gold); }
+        .hero p { color: var(--gray-text); font-size: 1.1rem; margin-bottom: 3rem; }
+        
+        .stats-container { display: flex; justify-content: center; gap: 50px; flex-wrap: wrap; }
+        .stat-item { text-align: center; }
+        .stat-num { font-size: 2rem; font-weight: 800; color: var(--black); line-height: 1; }
+        .stat-label { font-size: 0.7rem; color: var(--gray-text); text-transform: uppercase; letter-spacing: 2px; font-weight: 600; }
+
+        /* Section Heading */
+        .section-title { padding: 3rem 5vw 1rem; font-size: 1.5rem; display: flex; align-items: center; gap: 15px; font-weight: 800; }
+        .section-title::before { content: ''; width: 5px; height: 25px; background: var(--gold); border-radius: 5px; }
+
+        .container { padding: 0 5vw 5vw; min-height: 50vh; }
+        .hidden { display: none !important; }
+
+        /* Game Grid */
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 25px; }
+        .game-card { background: var(--white); border-radius: 15px; border: 1px solid #eee; overflow: hidden; transition: 0.4s; position: relative; }
+        .game-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-hover); border-color: var(--gold); }
+        
+        .badge { position: absolute; top: 10px; left: 10px; background: var(--gold); color: var(--white); font-size: 0.6rem; font-weight: 800; padding: 3px 10px; border-radius: 4px; z-index: 5; text-transform: uppercase; }
+        .img-box { width: 100%; height: 200px; overflow: hidden; background: #eee; }
+        .img-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .game-info { padding: 15px; text-align: left; }
+        .game-info h3 { font-size: 1rem; margin-bottom: 8px; height: 2.4rem; overflow: hidden; }
+        .meta-line { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--gray-text); margin-bottom: 5px; }
+        .rating { position: absolute; top: 175px; right: 10px; background: var(--white); padding: 2px 8px; border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); font-size: 0.8rem; font-weight: 800; }
+        .rating span { color: var(--gold); }
+
+        .click-btn { width: 100%; background: var(--gold); color: var(--white); border: none; padding: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .click-btn:hover { background: var(--black); }
+
+        .empty-msg { grid-column: 1/-1; text-align: center; color: var(--gray-text); padding: 3rem; font-size: 1.2rem; font-weight: 600; border: 2px dashed #ddd; border-radius: 15px; }
+
+        /* Detail Modal UI (7-Steps) */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--white); z-index: 2000; overflow-y: auto; padding: 20px; animation: slideUp 0.4s ease; }
+        .admin-overlay { background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 0 auto 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .step-tag { font-size: 0.7rem; color: var(--gray-text); font-weight: 700; text-transform: uppercase; }
+        .back-btn { background: #eee; border: none; padding: 5px 15px; border-radius: 5px; cursor: pointer; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; gap: 5px; transition: 0.3s;}
+        .back-btn:hover { background: var(--gold); color: var(--white); }
+
+        .modal-body { max-width: 900px; margin: 0 auto; text-align: center; }
+        .modal-body h2 { font-size: 2.2rem; margin-bottom: 20px; text-align: left; }
+        .modal-body h2 span { color: var(--gray-text); font-weight: 400; }
+        
+        .main-img { width: 100%; border-radius: 15px; margin-bottom: 20px; box-shadow: var(--shadow); }
+        .img-grid-modal { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .img-grid-modal img { width: 100%; border-radius: 10px; }
+        
+        .modal-desc { text-align: left; line-height: 1.8; color: #444; margin-bottom: 30px; font-size: 1rem; }
+        .continue-btn { background: var(--gold); color: var(--white); padding: 18px 40px; border: none; border-radius: 10px; font-weight: 800; font-size: 1.1rem; text-transform: uppercase; cursor: pointer; transition: 0.3s; width: 100%; max-width: 400px; box-shadow: 0 10px 20px rgba(255, 180, 0, 0.3); margin: 0 auto; display: block;}
+        .continue-btn:hover { background: var(--black); transform: translateY(-3px); box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2); }
+
+        /* Custom Popup & Forms */
+        .custom-popup { background: var(--white); padding: 30px; border-radius: 15px; text-align: center; border-top: 5px solid var(--gold); box-shadow: 0 20px 50px rgba(0,0,0,0.2); max-width: 400px; width: 100%; margin: auto;}
+        .form-input { width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #eee; border-radius: 8px; font-family: 'Poppins'; transition: 0.3s; outline: none; }
+        .form-input:focus { border-color: var(--gold); }
+        .action-btn { width: 100%; padding: 12px; background: var(--black); color: var(--white); border: none; font-weight: 800; cursor: pointer; border-radius: 8px; transition: 0.3s; margin-top: 10px;}
+        .action-btn:hover { background: var(--gold); }
+        .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+        
+        /* Admin Wizard Specific */
+        .wizard-container { background: var(--white); max-width: 700px; margin: 50px auto; padding: 40px; border-radius: 20px; box-shadow: var(--shadow-hover); text-align: left; }
+        .wizard-container label { font-weight: 700; color: var(--black); font-size: 0.9rem; margin-top: 15px; display: block; }
+        .wizard-container input[type="file"] { border: 2px dashed #ccc; padding: 15px; background: var(--gray-light); cursor: pointer; }
+
+        /* Premium Footer */
+        .site-footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: var(--white);
+            color: var(--gray-text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-top: 1px solid #eee;
+            margin-top: auto;
+            letter-spacing: 1px;
+        }
+
+        #userApp, #adminApp {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        @media(max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .stats-container { gap: 20px; }
+            .modal-body h2 { font-size: 1.5rem; }
+            .img-grid-modal { grid-template-columns: 1fr; }
+            .nav-links { gap: 5px; width: 100%; justify-content: center; }
+            .nav-links button { padding: 6px 12px; font-size: 0.75rem; }
+            .search-input { width: 100%; margin-top: 10px; }
+            .search-input:focus { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-logo">AW<span>GAMER</span></div>
+        <div class="loader-line"></div>
+    </div>
+
+    <div id="userApp">
+        <div class="taskbar">
+            <div class="logo" onclick="window.showHome()">AW<span>GAMER</span></div>
+            <div class="nav-links">
+                <button onclick="window.showHome()">Home</button>
+                <button onclick="window.showHome()">Games</button>
+                <button onclick="window.showAbout()">About</button>
+                <button onclick="window.open('https://www.instagram.com/android_wala_gamer24?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==', '_blank')">Social</button>
+                <input type="text" id="userSearch" class="search-input" placeholder="Search games..." oninput="window.filterGames('user')">
+            </div>
+        </div>
+
+        <div id="homeContent">
+            <div class="hero">
+                <div class="hero-tag">• FREE GAMES • DAILY UPDATES</div>
+                <h1>AW <span>GAMER</span></h1>
+                <p>Your #1 hub for free game downloads. Pick a game below<br>and start playing today.</p>
+                
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <div class="stat-num" id="gameCount">0</div>
+                        <div class="stat-label">Games</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">FREE</div>
+                        <div class="stat-label">Always</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">FAST</div>
+                        <div class="stat-label">Download</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Choose A Game</div>
+            <div class="container">
+                <div id="gamesView" class="game-grid">
+                    </div>
+            </div>
+        </div>
+
+        <div id="aboutView" class="container hidden" style="padding-top: 3rem;">
+            <div style="background: var(--gray-light); padding: 3rem; border-radius: 20px; line-height: 2;">
+                <h2 style="margin-bottom: 1rem;">About AWGAMER</h2>
+                <div id="aboutText"></div>
+                <div style="margin-top: 2rem; border-top: 1px solid #ddd; padding-top: 1rem;">
+                    <h3>Terms & Policies</h3>
+                    <div id="policyText" style="font-size: 0.9rem; color: #666;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameModal" class="modal-overlay hidden">
+            <div class="modal-header">
+                <div class="step-tag" id="stepIndicator">Step 1 of 7 - Overview</div>
+                <button class="back-btn" onclick="window.closeGameModal()">◀ BACK</button>
+            </div>
+            <div class="modal-body">
+                <div id="stepContainer"></div>
+            </div>
+        </div>
+
+        <footer class="site-footer">
+            © 2026 AWGAMER. All rights reserved.
+        </footer>
+    </div>
+
+
+    <div id="adminApp" class="hidden">
+        <div class="taskbar admin-taskbar">
+            <div class="logo">AW<span>ADMIN</span></div>
+            <div class="nav-links admin-nav">
+                <button onclick="window.showSection('gamesManage')">Manage</button>
+                <button onclick="window.showSection('textsManage')">Settings</button>
+                <button onclick="window.startWizard()" style="background:var(--white) !important; color:var(--black) !important;">+ Add Game</button>
+                <button onclick="window.logoutAdmin()" style="background:#cc0000 !important; color:white !important; border-color:#cc0000;">Logout</button>
+                <input type="text" id="adminSearch" class="search-input" placeholder="Search library..." oninput="window.filterGames('admin')">
+            </div>
+        </div>
+        
+        <div class="container" style="padding-top: 2rem;">
+            <div id="gamesManage">
+                <h2 style="margin-bottom: 20px;">Library Overview</h2>
+                <div id="adminGameGrid" class="game-grid"></div>
+            </div>
+            <div id="textsManage" class="hidden">
+                <div style="background:white; padding:2rem; border-radius:15px; box-shadow: var(--shadow);">
+                    <h3>Edit About Us</h3>
+                    <textarea id="editAbout" class="form-input" style="height:150px; resize:vertical;"></textarea>
+                    <button onclick="window.saveText('aw_about', 'editAbout')" class="action-btn" style="width:auto; padding:10px 30px;">Save About</button>
+                    
+                    <h3 style="margin-top:30px;">Edit Policies</h3>
+                    <textarea id="editPolicy" class="form-input" style="height:150px; resize:vertical;"></textarea>
+                    <button onclick="window.saveText('aw_policy', 'editPolicy')" class="action-btn" style="width:auto; padding:10px 30px;">Save Policy</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="wizardModal" class="modal-overlay admin-overlay hidden">
+            <div class="wizard-container">
+                <h2 id="wizardTitle" style="border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px;">Step 0: Basics</h2>
+                <div id="wizardFields"></div>
+                <div class="btn-row" style="margin-top: 30px;">
+                    <button id="wizardNextBtn" class="action-btn" onclick="window.wizardNext()" style="background:var(--gold); color:var(--black);">NEXT STEP ➔</button>
+                    <button class="action-btn" onclick="window.closeWizard()" style="background:#eee; color:var(--black);">CANCEL</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="site-footer" style="background: var(--gray-light);">
+            © 2026 AWGAMER Admin Panel. All rights reserved.
+        </footer>
+    </div>
+
+    <div id="customAlert" class="modal-overlay admin-overlay hidden" style="display:flex; justify-content:center; align-items:center;">
+        <div class="custom-popup" id="alertBox">
+            <h3 id="alertMsg" style="margin-bottom: 20px;"></h3>
+            <button class="action-btn" onclick="window.closeAlert()">UNDERSTOOD</button>
+        </div>
+        
+        <div class="custom-popup hidden" id="loginBox">
+            <h2 style="margin-bottom: 20px; font-family:'Orbitron';">ADMIN <span style="color:var(--gold)">LOGIN</span></h2>
+            <input type="text" id="adminId" class="form-input" placeholder="User ID">
+            <input type="password" id="adminPass" class="form-input" placeholder="Password">
+            <div class="btn-row">
+                <button class="action-btn" onclick="window.verifyLogin()">LOGIN</button>
+                <button class="action-btn" onclick="window.closeAlert()" style="background:#eee; color:#333;">BACK</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyADLxMif5sEWxonnwEPzr7QC_3MoigrTHM",
+            authDomain: "awgamer-36070.firebaseapp.com",
+            projectId: "awgamer-36070",
+            storageBucket: "awgamer-36070.firebasestorage.app",
+            messagingSenderId: "282001003182",
+            appId: "1:282001003182:web:5732413801f3a97b7c133f",
+            measurementId: "G-4B9RWFCQ7Q"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        let games = []; 
+        let currentGameIndex = -1;
+        let currentStep = 1;
+
+        const defaultAbout = "Welcome to the official AWGAMER platform!\n\nHi, I'm Android Wala Gamer. My mission is to bring you the most exciting free games, detailed gameplay insights, and top-tier simulator experiences directly to your screen.\n\nWhether you are looking for hidden tips, massive open worlds, or the latest gaming updates, this platform is built entirely for passionate gamers. Gear up, explore the games, and let's level up together!";
+        const defaultPolicy = "Health & Wellness Disclaimer: Gaming should be a fun and entertaining experience. If playing games causes any mental stress or physical distress, please stop immediately. AWGAMER and Android Wala Gamer hold zero responsibility for any health impact.\n\nThird-Party Content: This website provides updates and informational content. We are not liable for any data loss or issues arising from third-party links or files.";
+
+        // --- APP INITIALIZATION ---
+        async function initData() {
+            await loadTexts();
+            await fetchGames();
+        }
+
+        window.onload = () => {
+            Promise.all([
+                initData(),
+                new Promise(resolve => setTimeout(resolve, 2000)) // Guarantee at least 2 sec of animation
+            ]).then(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').classList.add('hidden'), 800);
+            });
+        };
+
+        async function loadTexts() {
+            try {
+                const docRef = doc(db, "settings", "global");
+                const snap = await getDoc(docRef);
+                let about = snap.exists() ? snap.data().about : defaultAbout;
+                let policy = snap.exists() ? snap.data().policy : defaultPolicy;
+                
+                document.getElementById('aboutText').innerHTML = about.replace('Android Wala Gamer', '<span onclick="window.openLogin()" style="cursor:text; font-weight:600;">Android Wala Gamer</span>').replace(/\n/g, '<br>');
+                document.getElementById('policyText').innerHTML = policy.replace(/\n/g, '<br>');
+                
+                document.getElementById('editAbout').value = about;
+                document.getElementById('editPolicy').value = policy;
+            } catch (e) {
+                console.error("Firebase read error", e);
+                document.getElementById('aboutText').innerHTML = defaultAbout.replace('Android Wala Gamer', '<span onclick="window.openLogin()" style="cursor:text; font-weight:600;">Android Wala Gamer</span>').replace(/\n/g, '<br>');
+                document.getElementById('policyText').innerHTML = defaultPolicy.replace(/\n/g, '<br>');
+            }
+        }
+
+        async function fetchGames() {
+            try {
+                games = [];
+                const querySnap = await getDocs(collection(db, "games"));
+                querySnap.forEach((doc) => {
+                    let data = doc.data(); data.id = doc.id; games.push(data);
+                });
+                renderGames();
+                renderAdminGames();
+            } catch (e) {
+                console.error("Error loading games", e);
+            }
+        }
+
+        // --- USER NAVIGATION ---
+        window.showHome = () => {
+            document.getElementById('homeContent').classList.remove('hidden');
+            document.getElementById('aboutView').classList.add('hidden');
+            document.getElementById('userSearch').value = '';
+            renderGames();
+            window.scrollTo(0,0);
+        }
+
+        window.showAbout = () => {
+            document.getElementById('homeContent').classList.add('hidden');
+            document.getElementById('aboutView').classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        // --- RENDER & SEARCH ---
+        window.filterGames = (context) => {
+            let query = document.getElementById(context === 'user' ? 'userSearch' : 'adminSearch').value.toLowerCase();
+            if(context === 'user') renderGames(query);
+            if(context === 'admin') renderAdminGames(query);
+        }
+
+        function renderGames(filter = "") {
+            const grid = document.getElementById('gamesView');
+            document.getElementById('gameCount').innerText = games.length;
+            
+            let filtered = games.filter(g => g.name.toLowerCase().includes(filter));
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="empty-msg">No games found. More games are coming soon!</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((game) => {
+                let originalIndex = games.indexOf(game); 
+                return `
+                <div class="game-card">
+                    <div class="badge">TOP</div>
+                    <div class="img-box"><img src="${game.thumb || 'https://via.placeholder.com/400x200?text=No+Image'}"></div>
+                    <div class="rating"><span>★</span> 9.${Math.floor(Math.random()*9)}</div>
+                    <div class="game-info">
+                        <h3>${game.name}</h3>
+                        <div class="meta-line">🎮 Game • ${game.apkName ? 'APK Ready' : 'Info'}</div>
+                    </div>
+                    <button class="click-btn" onclick="window.openGame(${originalIndex})">👇 EXPLORE</button>
+                </div>
+            `}).join('');
+        }
+
+        // --- 7-STEP MODAL (USER) ---
+        window.openGame = (i) => {
+            currentGameIndex = i; 
+            currentStep = 1;
+            document.getElementById('gameModal').classList.remove('hidden');
+            renderStep();
+        }
+
+        window.closeGameModal = () => document.getElementById('gameModal').classList.add('hidden');
+
+        function renderStep() {
+            const game = games[currentGameIndex];
+            const stepData = game.steps[currentStep - 1] || {};
+            const imgs = stepData.imgs || [];
+            
+            const stepNames = ["Overview", "Detailed Look", "Features", "Gameplay", "Tips", "Final Details", "Download"];
+            document.getElementById('stepIndicator').innerText = `STEP ${currentStep} OF 7 - ${stepNames[currentStep-1].toUpperCase()}`;
+            
+            let html = `<h2><span>Game</span> ${game.name}</h2>`;
+            html += `<h3 style="margin-bottom:15px; color:var(--gold);">${stepData.title || stepNames[currentStep-1]}</h3>`;
+            
+            if(currentStep === 1) {
+                html += `<img src="${imgs[0] || game.thumb}" class="main-img">`;
+            } else {
+                html += `<div class="img-grid-modal">${imgs.map(img => `<img src="${img}">`).join('')}</div>`;
+            }
+            
+            html += `<div class="modal-desc">${stepData.desc || 'No information available.'}</div>`;
+            
+            if(currentStep < 7) {
+                html += `<button class="continue-btn" onclick="window.nextStep()">CONTINUE WITH ADS ➔</button>`;
+            } else {
+                html += `<button class="continue-btn" style="background:var(--black)" onclick="window.download()">⬇ DOWNLOAD NOW</button>`;
+            }
+            
+            document.getElementById('stepContainer').innerHTML = html;
+        }
+
+        window.nextStep = () => { 
+            currentStep++; 
+            renderStep(); 
+            document.getElementById('gameModal').scrollTo(0,0); 
+        }
+        
+        window.download = () => {
+            const game = games[currentGameIndex];
+            if(game && game.apkUrl) {
+                window.location.href = game.apkUrl;
+            } else {
+                window.showAlert("File link not found on server.");
+            }
+        }
+
+        // --- AUTH & ALERTS ---
+        window.showAlert = (msg) => {
+            document.getElementById('alertMsg').innerText = msg;
+            document.getElementById('alertBox').classList.remove('hidden');
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('customAlert').classList.remove('hidden');
+        }
+
+        window.openLogin = () => {
+            document.getElementById('adminId').value = '';
+            document.getElementById('adminPass').value = '';
+            document.getElementById('alertBox').classList.add('hidden');
+            document.getElementById('loginBox').classList.remove('hidden');
+            document.getElementById('customAlert').classList.remove('hidden');
+        }
+
+        window.closeAlert = () => document.getElementById('customAlert').classList.add('hidden');
+
+        window.verifyLogin = () => {
+            const id = document.getElementById('adminId').value;
+            const pass = document.getElementById('adminPass').value;
+            if(id === "AWGAMER" && pass === "Sadab@3424") {
+                window.closeAlert();
+                document.getElementById('userApp').classList.add('hidden');
+                document.getElementById('adminApp').classList.remove('hidden');
+                window.showSection('gamesManage');
+            } else { 
+                window.showAlert("Authentication Failed. Invalid ID or Password."); 
+            }
+        }
+        
+        window.logoutAdmin = () => {
+            document.getElementById('adminApp').classList.add('hidden');
+            document.getElementById('userApp').classList.remove('hidden');
+            window.showHome();
+        }
+
+        // --- ADMIN MANAGEMENT ---
+        window.showSection = (id) => {
+            document.getElementById('gamesManage').classList.add('hidden');
+            document.getElementById('textsManage').classList.add('hidden');
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById('adminSearch').value = '';
+            if(id === 'gamesManage') renderAdminGames();
+        }
+
+        function renderAdminGames(filter = "") {
+            const grid = document.getElementById('adminGameGrid');
+            let filtered = games.filter(g => g.name.toLowerCase().includes(filter));
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="empty-msg">No games in library. Add new games.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((g) => {
+                let originalIndex = games.indexOf(g);
+                return `
+                <div class="game-card">
+                    <img src="${g.thumb || 'https://via.placeholder.com/400x200?text=No+Image'}" style="width:100%; height:150px; object-fit:cover;">
+                    <h4 style="padding:15px 15px 5px;">${g.name}</h4>
+                    <p style="padding:0 15px 15px; font-size:0.8rem; color:#888;">File: ${g.apkName || 'N/A'}</p>
+                    <button onclick="window.delGame(${originalIndex})" style="width:100%; padding:12px; background:var(--black); color:white; border:none; cursor:pointer; font-weight:bold;">DELETE GAME</button>
+                </div>
+            `}).join('');
+        }
+
+        window.delGame = async (i) => {
+            if(confirm("Are you sure you want to permanently delete this game from Cloud?")) { 
+                const gameId = games[i].id;
+                await deleteDoc(doc(db, "games", gameId));
+                await fetchGames(); // Re-fetch from cloud
+            }
+        }
+
+        window.saveText = async (key, elId) => {
+            const val = document.getElementById(elId).value;
+            const docRef = doc(db, "settings", "global");
+            if(key === 'aw_about') {
+                await setDoc(docRef, { about: val }, { merge: true });
+            } else {
+                await setDoc(docRef, { policy: val }, { merge: true });
+            }
+            loadTexts(); 
+            window.showAlert("Settings saved successfully to Cloud.");
+        }
+
+        // --- CLOUD FILE HELPER ---
+        async function uploadFileToCloud(file, folder) {
+            if (!file) return "";
+            const storageRef = ref(storage, `${folder}/${Date.now()}_${file.name}`);
+            const snapshot = await uploadBytes(storageRef, file);
+            return await getDownloadURL(snapshot.ref);
+        }
+
+        // --- ADMIN 7-STEP WIZARD ---
+        let wizardStep = 0;
+        let newGameData = { name: "", thumb: "", apkName: "", apkUrl: "", steps: [] };
+        const stepHeadings = ["Introduction", "Detailed Look", "Features", "Gameplay Info", "Tips & Tricks", "Final Details & Requirements"];
+        const stepImgCounts = [2, 4, 2, 3, 2, 1];
+
+        window.startWizard = () => { 
+            wizardStep = 0; 
+            newGameData = { name: "", thumb: "", apkName: "", apkUrl: "", steps: [] }; 
+            document.getElementById('wizardModal').classList.remove('hidden'); 
+            renderWizard(); 
+        }
+        
+        window.closeWizard = () => document.getElementById('wizardModal').classList.add('hidden');
+
+        function renderWizard() {
+            const f = document.getElementById('wizardFields');
+            const btn = document.getElementById('wizardNextBtn');
+            
+            if(wizardStep === 0) {
+                document.getElementById('wizardTitle').innerText = "Step 0: Game Basics";
+                f.innerHTML = `
+                    <label>Game Name</label>
+                    <input type="text" id="nwName" class="form-input" placeholder="Enter title">
+                    <label>Thumbnail Image</label>
+                    <input type="file" id="nwThumb" class="form-input" accept="image/*">
+                    <label>APK File (.apk)</label>
+                    <input type="file" id="nwApk" class="form-input" accept=".apk">
+                `;
+                btn.innerText = "START 7-STEP SETUP ➔";
+            } else {
+                let actualStep = wizardStep;
+                document.getElementById('wizardTitle').innerText = `Step ${actualStep}: ${stepHeadings[actualStep-1]}`;
+                
+                let html = `
+                    <label>Step Heading</label>
+                    <input type="text" id="nwTitle" class="form-input" value="${stepHeadings[actualStep-1]}">
+                    <label>Description Content</label>
+                    <textarea id="nwDesc" class="form-input" style="height:120px;" placeholder="Add text here..."></textarea>
+                `;
+                
+                let imgCount = stepImgCounts[actualStep-1];
+                for(let j=0; j<imgCount; j++){
+                    html += `<label>Screenshot ${j+1}</label><input type="file" id="nwImg${j}" class="form-input" accept="image/*">`;
+                }
+                
+                f.innerHTML = html;
+                btn.innerText = wizardStep === 6 ? "✔ UPLOAD TO CLOUD" : "NEXT STEP ➔";
+            }
+        }
+
+        window.wizardNext = async () => {
+            let btn = document.getElementById('wizardNextBtn');
+            btn.innerText = "UPLOADING TO CLOUD... (DO NOT CLOSE)"; 
+            btn.disabled = true;
+
+            try {
+                if(wizardStep === 0) {
+                    newGameData.name = document.getElementById('nwName').value || "Unnamed Game";
+                    
+                    let thumbFile = document.getElementById('nwThumb').files[0];
+                    let apkFile = document.getElementById('nwApk').files[0];
+                    
+                    if(thumbFile) newGameData.thumb = await uploadFileToCloud(thumbFile, "thumbs");
+                    if(apkFile) {
+                        newGameData.apkName = apkFile.name;
+                        newGameData.apkUrl = await uploadFileToCloud(apkFile, "apks");
+                    }
+                } else {
+                    let actualStep = wizardStep;
+                    let s = {
+                        title: document.getElementById('nwTitle').value,
+                        desc: document.getElementById('nwDesc').value,
+                        imgs: []
+                    };
+                    let imgCount = stepImgCounts[actualStep-1];
+                    for(let j=0; j<imgCount; j++){
+                        let file = document.getElementById(`nwImg${j}`).files[0];
+                        if(file) {
+                            let url = await uploadFileToCloud(file, "screenshots");
+                            s.imgs.push(url);
+                        }
+                    }
+                    newGameData.steps.push(s);
+                }
+
+                wizardStep++;
+                if(wizardStep > 6) {
+                    await addDoc(collection(db, "games"), newGameData);
+                    await fetchGames(); // refresh library
+                    window.closeWizard(); 
+                    window.showAlert("Game Published Successfully Worldwide!");
+                } else { 
+                    renderWizard(); 
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Upload failed. Check your Firebase Storage Rules.");
+            }
+            
+            btn.disabled = false;
+            if(wizardStep <= 6) btn.innerText = "NEXT STEP ➔";
+        }
+    </script>
+</body>
+</html>
